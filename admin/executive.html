@@ -3,205 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Portal | NAPPS Ogun</title>
+    <title>NAPPS Ogun | Executive Terminal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --napps-green: #004d2c; --gold: #d4af37; --bg: #f0f2f5; --danger: #ff7675; }
-        body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; }
+        :root { --green: #004d2c; --gold: #d4af37; --bg: #f4f7f6; --text: #1a2b22; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; color: var(--text); }
         
-        #authOverlay { position: fixed; inset: 0; background: var(--napps-green); display: flex; align-items: center; justify-content: center; z-index: 2000; }
-        .login-card { background: white; padding: 40px; border-radius: 15px; text-align: center; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        /* AUTH OVERLAY */
+        #authOverlay { position: fixed; inset: 0; background: var(--green); z-index: 1000; display: flex; align-items: center; justify-content: center; transition: 0.5s; }
+        .login-card { background: white; padding: 40px; border-radius: 20px; text-align: center; width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        
+        .pass-container { position: relative; width: 100%; margin-bottom: 20px; }
+        .pass-container input { width: 100%; padding: 12px; padding-right: 40px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        .toggle-pass { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #666; }
 
-        header { background: var(--napps-green); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; color: white; position: sticky; top: 0; z-index: 1000; }
-        .role-tag { background: var(--gold); color: var(--napps-green); padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.7rem; text-transform: uppercase; }
-        
-        .container { padding: 30px; max-width: 1200px; margin: auto; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
-        
-        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee; transition: 0.3s; display: flex; flex-direction: column; }
+        /* DASHBOARD LAYOUT */
+        .nav-header { background: var(--green); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; padding: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; border-left: 5px solid var(--gold); box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-card h3 { font-size: 0.8rem; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-card p { font-size: 1.5rem; font-weight: bold; margin: 0; color: var(--green); }
+
+        /* TABS */
+        .tab-bar { padding: 0 25px; display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .tab-btn { padding: 10px 20px; border: none; background: #e0e6e3; cursor: pointer; border-radius: 8px; font-weight: 600; transition: 0.3s; }
+        .tab-btn.active { background: var(--gold); color: black; }
+
+        /* DATA GRID */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; padding: 25px; }
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.2s; }
         .card:hover { transform: translateY(-5px); }
-        .preview-box { width: 100%; height: 200px; background: #222; overflow: hidden; cursor: zoom-in; position: relative; }
-        .preview-box img { width: 100%; height: 100%; object-fit: contain; }
-        .img-label { position: absolute; bottom: 5px; right: 5px; background: rgba(0,0,0,0.6); color: white; font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; }
-
-        .btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; width: 100%; transition: 0.2s; }
-        .btn-verify { background: var(--napps-green); color: var(--gold); }
-        .btn-delete { background: #fff1f1; color: var(--danger); margin-top: 8px; font-size: 0.8rem; }
+        .card img { width: 100%; height: 200px; object-fit: cover; cursor: pointer; border-bottom: 1px solid #eee; }
+        .card-content { padding: 20px; }
         
-        .tab-switcher { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
-        .tab-btn { padding: 10px 20px; border-radius: 20px; border: 1px solid var(--napps-green); cursor: pointer; font-weight: 600; background: white; color: var(--napps-green); white-space: nowrap; }
-        .tab-btn.active { background: var(--napps-green); color: white; }
-
+        .btn { width: 100%; padding: 14px; border: none; cursor: pointer; font-weight: bold; border-radius: 8px; text-transform: uppercase; transition: 0.3s; }
+        .btn-verify { background: var(--green); color: white; }
+        .btn-verify:hover { background: #00663a; }
+        .logout-btn { background: none; border: 1px solid white; color: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+        
         .hidden { display: none !important; }
-        .loader { text-align: center; padding: 50px; font-weight: 600; color: var(--napps-green); }
+        .loader { text-align: center; padding: 50px; font-size: 1.2rem; color: var(--green); grid-column: 1/-1; }
     </style>
 </head>
 <body>
 
     <div id="authOverlay">
         <div class="login-card">
-            <h2 style="color: var(--napps-green); margin-bottom: 5px;">OFFICER LOGIN</h2>
-            <p style="font-size: 0.8rem; color: #666; margin-bottom: 20px;">OGUN SECURE TERMINAL</p>
-            <form onsubmit="handleLogin(event)">
-                <input type="password" id="execKey" placeholder="Enter Security Key" required style="width:100%; padding:14px; margin-bottom:20px; border:2px solid #eee; border-radius:10px; box-sizing:border-box; text-align: center; font-size: 1.1rem;">
-                <button type="submit" class="btn" style="background:var(--gold); color: var(--napps-green);">UNLOCK TOOLS</button>
-            </form>
+            <i class="fas fa-user-shield" style="font-size: 3rem; color: var(--green); margin-bottom: 15px;"></i>
+            <h2>Executive Portal</h2>
+            <p style="color:#666; margin-bottom: 20px;">Verification Access Only</p>
+            
+            <div class="pass-container">
+                <input type="password" id="keyInput" placeholder="Enter Security Key">
+                <i class="fas fa-eye toggle-pass" id="toggleIcon" onclick="togglePassword()"></i>
+            </div>
+
+            <button onclick="login()" id="loginBtn" class="btn btn-verify">Authenticate</button>
         </div>
     </div>
 
-    <div id="mainDashboard" class="hidden">
-        <header>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-shield-halved" style="color: var(--gold);"></i>
-                <h3 style="margin: 0; font-size: 1rem; letter-spacing: 1px;">NAPPS OGUN ADMIN</h3>
-            </div>
+    <div id="dashboard" class="hidden">
+        <div class="nav-header">
+            <h3><i class="fas fa-shield-alt"></i> NAPPS OGUN ADMIN</h3>
             <div>
-                <span id="displayRole" class="role-tag">OFFICER</span>
-                <button onclick="location.reload()" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-left:15px; font-weight: 700;">Logout</button>
-            </div>
-        </header>
-
-        <div class="container">
-            <div id="adminControls" class="tab-switcher hidden">
-                <button class="tab-btn active" onclick="switchTab('all_schools', this)">School Requests</button>
-                <button class="tab-btn" onclick="switchTab('admin_teachers', this)">Teacher Profiles</button>
-            </div>
-
-            <h2 id="welcomeText" style="color: var(--napps-green);">Reviewing Queue</h2>
-            <div id="dataGrid" class="grid">
-                <div class="loader">Accessing Registry...</div>
+                <span id="roleLabel" style="background:var(--gold); color:black; padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:bold; margin-right:10px;">OFFICER</span>
+                <button class="logout-btn" onclick="location.reload()">Logout</button>
             </div>
         </div>
+
+        <div class="stats">
+            <div class="stat-card"><h3>Approved Revenue</h3><p id="revStat">₦0.00</p></div>
+            <div class="stat-card"><h3>Verified Schools</h3><p id="schStat">0</p></div>
+            <div class="stat-card"><h3>Verified Teachers</h3><p id="teaStat">0</p></div>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" id="btn-schools" onclick="switchTab('schools')">Schools Queue</button>
+            <button class="tab-btn" id="btn-teachers" onclick="switchTab('teachers')">Teachers Queue</button>
+        </div>
+
+        <div id="dataGrid" class="grid"></div>
     </div>
 
-    <script>
-        let USER_KEY = "";
-        let USER_ROLE = "";
-        let CURRENT_TYPE = "all_schools";
+   <script>
+        let KEY = "";
+        let TAB = "schools";
 
-        async function handleLogin(e) {
-            if(e) e.preventDefault();
-            USER_KEY = document.getElementById('execKey').value.trim();
-            if(!USER_KEY) return;
-
-            const k = USER_KEY.toLowerCase();
-            if(k.includes("pro")) USER_ROLE = "PRO";
-            else if(k.includes("treasurer") || k.includes("cash")) USER_ROLE = "TREASURER";
-            else if(k.includes("sec")) USER_ROLE = "SECRETARY";
-            else USER_ROLE = "PRESIDENT";
-
-            document.getElementById('authOverlay').classList.add('hidden');
-            document.getElementById('mainDashboard').classList.remove('hidden');
-            document.getElementById('displayRole').innerText = USER_ROLE;
-
-            // Privilege-based navigation
-            if(USER_ROLE === "PRESIDENT" || USER_ROLE === "SECRETARY") {
-                document.getElementById('adminControls').classList.remove('hidden');
+        function togglePassword() {
+            const input = document.getElementById('keyInput');
+            const icon = document.getElementById('toggleIcon');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
             }
-            
-            if(USER_ROLE === "PRO") CURRENT_TYPE = "admin_teachers";
-            
-            fetchExecutiveData();
         }
 
-        function switchTab(type, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            CURRENT_TYPE = type;
-            fetchExecutiveData();
-        }
-
-        async function fetchExecutiveData() {
-            const grid = document.getElementById('dataGrid');
-            grid.innerHTML = `<div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading ${CURRENT_TYPE.replace('all_','').replace('admin_','')}...</div>`;
+        async function login() {
+            const btn = document.getElementById('loginBtn');
+            KEY = document.getElementById('keyInput').value;
+            if(!KEY) return alert("Please enter a key");
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
             
             try {
-                const response = await fetch(`/.netlify/functions/api?type=${CURRENT_TYPE}`, {
-                    headers: { 'Authorization': `Bearer ${USER_KEY}` }
+                const res = await fetch('/.netlify/functions/api', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login' })
+                });
+                const data = await res.json();
+                
+                if(data.success) {
+                    document.getElementById('authOverlay').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                    document.getElementById('roleLabel').innerText = (data.role || "OFFICER").toUpperCase();
+                    loadData();
+                } else {
+                    alert("Unauthorized: " + (data.error || "Invalid Key"));
+                    btn.innerText = "Authenticate";
+                }
+            } catch (e) {
+                alert("Connection Error: Check your internet or API");
+                btn.innerText = "Authenticate";
+            }
+        }
+
+        async function loadData() {
+            const grid = document.getElementById('dataGrid');
+            grid.innerHTML = `<div class="loader"><i class="fas fa-circle-notch fa-spin"></i> Loading ${TAB}...</div>`;
+            
+            try {
+                const res = await fetch(`/.netlify/functions/api?type=${TAB}`, {
+                    headers: { 'Authorization': `Bearer ${KEY}` }
                 });
                 
-                if(!response.ok) throw new Error("Unauthorized");
-                const data = await response.json();
+                const data = await res.json();
+                if (!Array.isArray(data)) throw new Error(data.error || "Failed to parse data");
+
+                // Update Stats
+                const verifiedItems = data.filter(i => i.status === 'verified');
+                if(TAB === 'schools') {
+                    document.getElementById('schStat').innerText = verifiedItems.length;
+                    document.getElementById('revStat').innerText = `₦${(verifiedItems.length * 3000).toLocaleString()}`;
+                } else {
+                    document.getElementById('teaStat').innerText = verifiedItems.length;
+                }
+
+                // Filter Pending
+                const pending = data.filter(i => i.status === 'pending');
+                if(pending.length === 0) {
+                    grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:50px; color:#666;"><h3>Queue Clear</h3><p>No new registrations to verify.</p></div>';
+                    return;
+                }
+
+                grid.innerHTML = pending.map(item => {
+                    const img = item.receipt_url || 'https://via.placeholder.com/300?text=No+Receipt';
+                    const name = item.name || item.full_name || 'Anonymous';
+                    const detail = item.location || item.qualification || item.owner_name || 'N/A';
+                    
+                    return `
+                    <div class="card">
+                        <img src="${img}" onclick="window.open('${img}', '_blank')" title="View Receipt">
+                        <div class="card-content">
+                            <h4 style="margin:0 0 5px 0;">${name}</h4>
+                            <p style="margin:5px 0; font-size:0.9rem; color:var(--green); font-weight:bold;"><i class="fab fa-whatsapp"></i> ${item.whatsapp}</p>
+                            <p style="margin:5px 0; font-size:0.8rem; color:#666;">${detail}</p>
+                            <button class="btn btn-verify" onclick="verify(${item.id})" id="vbtn-${item.id}">
+                                Verify & Issue ID
+                            </button>
+                        </div>
+                    </div>
+                `}).join('');
                 
-                // PRESIDENT sees all history, others see only 'pending'
-                const items = (USER_ROLE === "PRESIDENT") ? data : data.filter(item => item.status === 'pending');
-                renderCards(items, CURRENT_TYPE);
-            } catch (err) {
-                grid.innerHTML = `<div class="loader" style="color:red;">Access Denied. Please check your Security Key.</div>`;
+            } catch(e) { 
+                grid.innerHTML = `<div class="loader" style="color:red;">Error: ${e.message}</div>`; 
             }
         }
 
-        function renderCards(items, type) {
-            const grid = document.getElementById('dataGrid');
-            if(!items || items.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px;"><h3>No Pending items in this section</h3></div>`;
-                return;
-            }
+        async function verify(id) {
+            const btn = document.getElementById(`vbtn-${id}`);
+            if(!confirm("Verify this payment? This will issue an official Registry ID.")) return;
 
-            grid.innerHTML = items.map(item => {
-                // Determine logic: Treasurers need to see the RECEIPT primarily
-                const isTreasurer = USER_ROLE === 'TREASURER';
-                const mainImg = (isTreasurer && item.receipt_url) ? item.receipt_url : (item.image_url || item.receipt_url);
-                const label = (isTreasurer && item.receipt_url) ? "PAYMENT PROOF" : "LOGO/PHOTO";
-                
-                return `
-                <div class="card">
-                    <div class="preview-box" onclick="window.open('${mainImg}')">
-                        <img src="${mainImg}" onerror="this.src='https://placehold.co/400x300?text=No+Image+Provided'">
-                        <span class="img-label">${label}</span>
-                    </div>
-                    <div style="padding:20px; flex-grow: 1;">
-                        <span class="role-tag" style="background:#f0f0f0; color:#555; margin-bottom:10px; display:inline-block">${item.status}</span>
-                        <h4 style="margin: 5px 0; color: var(--napps-green);">${item.name}</h4>
-                        <p style="font-size:0.75rem; color: #666; margin-bottom: 15px;">
-                            <i class="fas fa-info-circle"></i> ${item.location || item.qualification || item.email || 'N/A'}
-                        </p>
-                    </div>
-                    <div style="padding: 0 20px 20px 20px;">
-                        ${item.status === 'pending' ? `
-                            <button onclick="updateStatus('${item.id}', '${type}', 'verify')" class="btn btn-verify">
-                                <i class="fas fa-check-circle"></i> VERIFY & APPROVE
-                            </button>
-                        ` : '<div style="color:var(--napps-green); font-weight:700; text-align:center;"><i class="fas fa-check"></i> VERIFIED</div>'}
-
-                        ${USER_ROLE === 'PRESIDENT' ? `
-                            <button onclick="updateStatus('${item.id}', '${type}', 'delete')" class="btn btn-delete">
-                                <i class="fas fa-trash-alt"></i> PERMANENT DELETE
-                            </button>
-                        ` : ''}
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        async function updateStatus(id, type, action) {
-            if(!confirm(`Are you sure you want to ${action} this record?`)) return;
-            
-            // CLEAN THE TYPE for the API Security Guard
-            const cleanType = type.replace('admin_', '').replace('all_', '');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
             try {
                 const res = await fetch('/.netlify/functions/api', {
                     method: 'POST',
-                    headers: { 
-                        'Authorization': `Bearer ${USER_KEY}`,
-                        'Content-Type': 'application/json' 
-                    },
-                    body: JSON.stringify({ action: action, type: cleanType, id: id })
+                    headers: { 'Authorization': `Bearer ${KEY}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'verify', type: TAB, id: id })
                 });
-                
                 const result = await res.json();
-
-                if(res.ok) {
-                    alert("Update Successful!");
-                    fetchExecutiveData();
+                
+                if(result.success) {
+                    alert("SUCCESS!\nRegistry ID: " + result.registry_id);
+                    loadData();
                 } else {
-                    alert("Denied: " + (result.error || "Insufficient Permissions"));
+                    throw new Error(result.error);
                 }
             } catch (e) {
-                alert("Connection error. Check your network.");
+                alert("Verification Failed: " + e.message);
+                btn.disabled = false;
+                btn.innerText = "Verify & Approve";
             }
+        }
+
+        function switchTab(t) {
+            TAB = t;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${t}`).classList.add('active');
+            loadData();
         }
     </script>
 </body>

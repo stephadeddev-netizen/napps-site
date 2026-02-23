@@ -3,109 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Teachers | NAPPS Ogun State</title>
+    <title>Teacher Portal | NAPPS Ogun State</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { --napps-green: #004d2c; --gold: #d4af37; --text: #333; }
-        body { font-family: 'Montserrat', sans-serif; background: #f4f7f6; color: var(--text); margin: 0; }
+        :root { --primary: #051a13; --accent: #c5a028; --bg: #f4f7f6; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg); margin: 0; padding: 0; }
+
+        /* Login Screen */
+        .login-wrap { 
+            display: flex; align-items: center; justify-content: center; 
+            min-height: 100vh; padding: 20px; 
+        }
+        .login-card { 
+            background: white; padding: 40px; border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); max-width: 400px; width: 100%; text-align: center;
+        }
+        .login-card img { width: 80px; margin-bottom: 20px; border-radius: 10px; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+        .input-group input { 
+            width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; 
+            font-size: 1rem; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--accent); outline: none; }
+
+        .btn-login { 
+            background: var(--primary); color: var(--accent); width: 100%; 
+            padding: 15px; border: none; border-radius: 8px; font-weight: 800; 
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* Dashboard (Hidden by default) */
+        .dashboard { display: none; max-width: 900px; margin: 40px auto; padding: 20px; }
+        .hidden { display: none !important; }
+
+        /* ID CARD STYLING */
+        .id-card-container {
+            background: white; padding: 40px; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center; gap: 30px;
+        }
+
+        .napps-id {
+            width: 350px; height: 520px; background: white; border-radius: 15px;
+            position: relative; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid #ddd;
+        }
+        .id-header {
+            background: var(--primary); height: 120px; padding: 15px;
+            text-align: center; color: white; position: relative;
+        }
+        .id-header h2 { font-size: 1.2rem; margin: 5px 0 0; color: var(--accent); }
+        .id-header p { font-size: 0.6rem; letter-spacing: 1px; margin: 0; opacity: 0.8; }
         
-        .hero { background: var(--napps-green); color: white; padding: 60px 20px; text-align: center; }
-        .search-container { max-width: 800px; margin: -30px auto 40px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; gap: 10px; }
+        .photo-area {
+            width: 140px; height: 140px; background: #eee; border: 4px solid var(--accent);
+            border-radius: 10px; position: absolute; top: 70px; left: 50%;
+            transform: translateX(-50%); overflow: hidden; z-index: 2;
+        }
+        .photo-area img { width: 100%; height: 100%; object-fit: cover; }
+
+        .id-body { margin-top: 100px; text-align: center; padding: 0 20px; }
+        .id-name { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin: 0; text-transform: uppercase; }
+        .id-title { color: var(--accent); font-weight: 700; font-size: 0.8rem; margin-top: 5px; }
         
-        select, input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
+        .id-details { margin-top: 25px; text-align: left; font-size: 0.75rem; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .detail-label { font-weight: 700; color: #888; }
         
-        .teacher-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px; padding: 20px; }
-        .teacher-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; position: relative; border-top: 5px solid var(--gold); }
-        .teacher-card:hover { transform: translateY(-5px); }
-        
-        .profile-img { width: 100%; height: 200px; object-fit: cover; background: #eee; }
-        .card-content { padding: 20px; }
-        .card-content h3 { margin: 0 0 5px; color: var(--napps-green); }
-        .badge { background: #e8f5e9; color: var(--napps-green); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin-bottom: 15px; }
-        
-        .contact-btn { display: block; text-align: center; background: var(--napps-green); color: white; padding: 10px; text-decoration: none; border-radius: 6px; font-weight: 600; margin-top: 15px; transition: 0.3s; }
-        .contact-btn:hover { background: var(--gold); }
-        
-        #loader { text-align: center; padding: 50px; font-size: 1.2rem; color: #666; }
+        .id-footer {
+            position: absolute; bottom: 0; width: 100%; padding: 15px;
+            background: #f9f9f9; display: flex; align-items: center; justify-content: space-between;
+        }
+        .qr-code { width: 60px; height: 60px; background: #ddd; }
+
+        /* PRINT LOGIC */
+        @media print {
+            body * { visibility: hidden; }
+            .napps-id, .napps-id * { visibility: visible; }
+            .napps-id { position: absolute; left: 0; top: 0; box-shadow: none; border: 1px solid #000; }
+            .btn-print { display: none; }
+        }
     </style>
 </head>
 <body>
 
-    <section class="hero">
-        <h1>Teacher Discovery Portal</h1>
-        <p>Connecting Qualified Educators with Approved Private Schools</p>
-    </section>
-
-    <div class="search-container">
-        <input type="text" id="nameSearch" placeholder="Search by name..." oninput="filterTeachers()">
-        <select id="qualFilter" onchange="filterTeachers()">
-            <option value="">All Qualifications</option>
-            <option value="NCE">NCE</option>
-            <option value="B.Ed / B.Sc / B.A">Degree (B.Ed/B.Sc/B.A)</option>
-            <option value="PGDE">PGDE</option>
-            <option value="M.Ed / M.Sc">Masters</option>
-            <option value="PhD">PhD</option>
-        </select>
+    <div id="loginView" class="login-wrap">
+        <div class="login-card">
+            <img src="images/Nappslogo.jpeg" alt="Logo">
+            <h2>Teacher Access</h2>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 30px;">Enter your Registry ID to access your digital credentials.</p>
+            
+            <div class="input-group">
+                <label>REGISTRY ID</label>
+                <input type="text" id="regIdInput" placeholder="NAPPS-OG-TXXXXX">
+            </div>
+            <button class="btn-login" onclick="loginTeacher()">ACCESS PORTAL</button>
+        </div>
     </div>
 
-    <div id="loader"><i class="fas fa-spinner fa-spin"></i> Loading educators...</div>
-    <div class="teacher-grid" id="teacherGrid"></div>
+    <div id="dashboardView" class="dashboard">
+        <div class="id-card-container">
+            <div style="text-align: center;">
+                <h2 style="color: var(--primary);">Digital Identity Card</h2>
+                <p>Verified Member of NAPPS Ogun State Chapter</p>
+            </div>
+
+            <div class="napps-id" id="printableCard">
+                <div class="id-header">
+                    <p>NATIONAL ASSOCIATION OF PROPRIETORS OF PRIVATE SCHOOLS</p>
+                    <h2>OGUN STATE</h2>
+                </div>
+                
+                <div class="photo-area">
+                    <img id="teacherPhoto" src="https://placehold.co/400x400?text=Upload+Photo" onclick="document.getElementById('photoUpload').click()">
+                </div>
+
+                <div class="id-body">
+                    <h3 id="cardName" class="id-name">---</h3>
+                    <div class="id-title">PROFESSIONAL TEACHER</div>
+                    
+                    <div class="id-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Registry ID</span>
+                            <span id="cardRegId" style="font-weight: 700; color: var(--accent);">---</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Qualification</span>
+                            <span id="cardQual">---</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Status</span>
+                            <span style="color: green; font-weight: 700;"><i class="fas fa-check-circle"></i> VERIFIED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="id-footer">
+                    <div>
+                        <small style="display:block; font-size: 0.5rem; color: #aaa;">AUTHORIZED BY</small>
+                        <img src="images/signature.png" style="height: 30px; opacity: 0.8;" onerror="this.style.display='none'">
+                        <div style="font-size: 0.6rem; font-weight: 800;">STATE CHAIRMAN</div>
+                    </div>
+                    <div class="qr-code">
+                        <img id="qrImage" src="" style="width: 100%; height: 100%;">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px;">
+                <input type="file" id="photoUpload" class="hidden" accept="image/*" onchange="previewPhoto(this)">
+                <button class="btn-login" style="background: var(--accent); color: var(--primary);" onclick="document.getElementById('photoUpload').click()">
+                    <i class="fas fa-camera"></i> UPLOAD PHOTO
+                </button>
+                <button class="btn-login" onclick="window.print()">
+                    <i class="fas fa-print"></i> PRINT ID CARD
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
-        let allTeachers = [];
+        let currentTeacher = null;
 
-        async function fetchTeachers() {
+        async function loginTeacher() {
+            const id = document.getElementById('regIdInput').value.trim();
+            if(!id) return alert("Please enter your Registry ID");
+
+            const btn = document.querySelector('.btn-login');
+            btn.innerText = "VERIFYING...";
+
             try {
-                // Note: Since this is a public page, your api.js GET logic needs a 
-                // "public-teachers" type that doesn't require an Executive Key.
-                // For now, we will use a key-based fetch or update your API.
-                const response = await fetch('/.netlify/functions/api?type=teachers', {
-                    headers: { 'Authorization': 'Bearer PUBLIC_ACCESS' } 
-                });
+                // We fetch all teachers and find the one matching the ID
+                const res = await fetch('/.netlify/functions/api?type=teachers');
+                const teachers = await res.json();
                 
-                const data = await response.json();
-                // Only show verified teachers to the public
-                allTeachers = data.filter(t => t.status === 'verified');
-                displayTeachers(allTeachers);
-                document.getElementById('loader').style.display = 'none';
+                currentTeacher = teachers.find(t => t.registry_id === id && t.status === 'verified');
+
+                if(currentTeacher) {
+                    document.getElementById('loginView').classList.add('hidden');
+                    document.getElementById('dashboardView').classList.remove('hidden');
+                    
+                    // Fill Card
+                    document.getElementById('cardName').innerText = currentTeacher.full_name;
+                    document.getElementById('cardRegId').innerText = currentTeacher.registry_id;
+                    document.getElementById('cardQual').innerText = currentTeacher.qualification;
+                    
+                    // Generate QR Code (using a public API for simplicity)
+                    document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=VERIFIED-NAPPS-${currentTeacher.registry_id}`;
+                } else {
+                    alert("ID not found or not yet verified. Please contact the Secretariat.");
+                    btn.innerText = "ACCESS PORTAL";
+                }
             } catch (err) {
-                document.getElementById('loader').innerText = "Failed to load directory.";
+                alert("Connection Error");
+                btn.innerText = "ACCESS PORTAL";
             }
         }
 
-        function displayTeachers(list) {
-            const grid = document.getElementById('teacherGrid');
-            grid.innerHTML = list.map(t => `
-                <div class="teacher-card">
-                    <img src="${t.image_url || 'https://via.placeholder.com/300x200?text=Profile+Photo'}" class="profile-img">
-                    <div class="card-content">
-                        <span class="badge">${t.qualification}</span>
-                        <h3>${t.name}</h3>
-                        <p style="font-size: 0.85rem; color: #666;">${t.bio || 'No bio provided.'}</p>
-                        <a href="tel:${t.phone}" class="contact-btn">
-                            <i class="fas fa-phone"></i> Call Teacher
-                        </a>
-                        <a href="mailto:${t.email}" class="contact-btn" style="background:#eee; color:#333; margin-top:5px;">
-                            <i class="fas fa-envelope"></i> Email
-                        </a>
-                    </div>
-                </div>
-            `).join('');
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('teacherPhoto').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
         }
-
-        function filterTeachers() {
-            const name = document.getElementById('nameSearch').value.toLowerCase();
-            const qual = document.getElementById('qualFilter').value;
-            
-            const filtered = allTeachers.filter(t => {
-                return (t.name.toLowerCase().includes(name)) && 
-                       (qual === "" || t.qualification === qual);
-            });
-            displayTeachers(filtered);
-        }
-
-        fetchTeachers();
     </script>
 </body>
 </html>

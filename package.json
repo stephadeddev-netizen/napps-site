@@ -1,7 +1,7 @@
 {
   "name": "napps-site",
   "version": "1.0.0",
-  "description": "",
+  "description": "A modern web portal for the National Association of Proprietors of Private Schools (NAPPS) Ogun State Chapter, now integrated with Neon database.",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -11,10 +11,21 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.362.0",
-    "@neondatabase/serverless": "^1.0.2"
+    "@aws-sdk/client-s3": "^3.995.0",
+    "@aws-sdk/s3-request-presigner": "^3.995.0",
+    "@neondatabase/serverless": "^1.0.2",
+    "cloudinary": "^2.9.0",
+    "pg": "^8.18.0"
   },
   "devDependencies": {
     "netlify-cli": "^23.15.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/napps2026/napps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/napps2026/napps/issues"
+  },
+  "homepage": "https://github.com/napps2026/napps#readme"
 }

@@ -3,245 +3,291 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Registration | NAPPS Ogun</title>
+    <title>NAPPS Ogun | Official Registry Portal</title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         :root { 
-            --primary: #051a13; 
-            --accent: #c5a028; 
-            --bg: #fdfdfb;
+            --napps-green: #004d2c; 
+            --napps-gold: #d4af37; 
+            --bg-gradient: linear-gradient(135deg, #f4f7f6 0%, #e8efec 100%);
             --white: #ffffff;
-            --success: #27ae60;
+            --text-dark: #1a2b22;
+            --text-muted: #6b7a73;
+            --border: #e0e6e3;
+            --danger: #e74c3c;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: 'Montserrat', sans-serif; 
-            background: var(--bg); 
-            color: var(--primary); 
-            line-height: 1.6;
-        }
+        body { font-family: 'Montserrat', sans-serif; background: var(--bg-gradient); color: var(--text-dark); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 15px; }
 
-        /* NAVIGATION */
-        nav {
-            background: var(--white); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center;
-            position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 15px rgba(0,0,0,0.05);
-        }
-        .logo-area { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--primary); }
-        .logo-area img { height: 45px; border-radius: 5px; }
+        /* BRANDING */
+        .brand-header { text-align: center; margin-bottom: 30px; }
+        .brand-header img { height: 70px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .brand-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; color: var(--napps-green); line-height: 1.2; }
+        .brand-header p { color: var(--text-muted); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; font-size: 0.75rem; }
 
-        /* FORM CONTAINER */
-        .reg-wrapper { max-width: 900px; margin: 40px auto; padding: 0 20px; }
-        .reg-card { 
-            background: var(--white); border-radius: 30px; padding: 50px; 
-            box-shadow: 0 20px 60px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;
-        }
-        .header-meta { text-align: center; margin-bottom: 40px; }
-        .header-meta h2 { font-family: 'Cormorant Garamond'; font-size: 2.8rem; margin-bottom: 10px; }
-        .header-meta p { color: #777; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+        /* MAIN CONTAINER */
+        .portal-container { width: 100%; max-width: 600px; background: var(--white); border-radius: 24px; box-shadow: 0 20px 40px rgba(0,77,44,0.06); padding: 40px; position: relative; margin-bottom: 50px; }
 
-        /* FORM STYLING */
-        .form-section { margin-bottom: 40px; }
-        .section-label { 
-            display: flex; align-items: center; gap: 10px; margin-bottom: 25px; 
-            font-weight: 800; font-size: 0.85rem; color: var(--accent); text-transform: uppercase;
-        }
-        .section-label span { flex: 1; height: 1px; background: #eee; }
+        /* STEPPER */
+        .stepper { display: flex; justify-content: space-between; position: relative; margin-bottom: 40px; padding: 0 10px; }
+        .stepper::before { content: ''; position: absolute; top: 50%; left: 40px; right: 40px; height: 2px; background: var(--border); transform: translateY(-50%); z-index: 1; }
+        .step-indicator { width: 40px; height: 40px; background: var(--white); border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 2; font-weight: 700; color: var(--text-muted); transition: 0.3s; background: white; }
+        .step-indicator.active { border-color: var(--napps-gold); background: var(--napps-green); color: var(--white); transform: scale(1.1); }
 
-        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
-        .field { margin-bottom: 20px; }
-        label { display: block; font-size: 0.75rem; font-weight: 800; margin-bottom: 8px; text-transform: uppercase; opacity: 0.7; }
-        input, select { 
-            width: 100%; padding: 14px; border: 1.5px solid #eee; border-radius: 12px; 
-            font-family: inherit; font-size: 0.95rem; transition: 0.3s;
-        }
-        input:focus, select:focus { outline: none; border-color: var(--accent); background: #fffcf5; }
+        /* FORM ELEMENTS */
+        .panel { display: none; animation: fadeIn 0.4s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* UPLOAD BOXES */
-        .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .upload-box { 
-            border: 2px dashed #ddd; padding: 30px; border-radius: 20px; text-align: center; 
-            cursor: pointer; transition: 0.3s; background: #fafafa; position: relative;
-        }
-        .upload-box:hover { border-color: var(--accent); background: #fffcf5; }
-        .upload-box i { font-size: 1.8rem; color: var(--accent); margin-bottom: 10px; }
-        .upload-box p { font-size: 0.7rem; font-weight: 600; color: #888; }
-        .file-selected { border-color: var(--success) !important; background: #f1fcf4 !important; }
-        .file-selected i { color: var(--success); }
+        .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .role-card { border: 2px solid var(--border); border-radius: 12px; padding: 20px 10px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .role-card.selected { border-color: var(--napps-gold); background: #fcfbf6; color: var(--napps-green); }
+        .role-card i { font-size: 1.8rem; margin-bottom: 10px; display: block; }
 
-        .submit-btn { 
-            width: 100%; background: var(--primary); color: var(--accent); padding: 20px; 
-            border-radius: 50px; border: none; font-weight: 900; font-size: 1rem; 
-            cursor: pointer; transition: 0.4s; letter-spacing: 1px; margin-top: 20px;
-        }
-        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(5, 26, 19, 0.2); }
-        .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; color: var(--napps-green); }
+        .input-group input, .input-group select { width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+        .input-group input:focus { border-color: var(--napps-gold); outline: none; }
 
-        /* LOADING OVERLAY */
-        #loader { 
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-            background: rgba(255,255,255,0.95); z-index: 2000; flex-direction: column; 
-            justify-content: center; align-items: center; 
-        }
-        .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* PAYMENT CARD */
+        .payment-card { background: var(--napps-green); color: white; padding: 25px; border-radius: 15px; margin-bottom: 25px; }
+        .fee-badge { background: var(--napps-gold); color: var(--napps-green); padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; }
 
-        @media (max-width: 768px) { .input-grid, .upload-row { grid-template-columns: 1fr; } }
+        /* UPLOAD ZONE */
+        .upload-zone { border: 2px dashed var(--border); border-radius: 15px; padding: 40px 20px; text-align: center; cursor: pointer; background: #fafafa; }
+        .upload-zone.has-file { border-color: #27ae60; background: #f0fff4; }
+
+        /* BUTTONS */
+        .btn { width: 100%; padding: 16px; border-radius: 10px; border: none; font-family: inherit; font-weight: 700; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary { background: var(--napps-green); color: white; }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-back { background: transparent; color: var(--text-muted); margin-top: 10px; font-size: 0.8rem; }
     </style>
 </head>
 <body>
 
-    <nav>
-        <a href="index.html" class="logo-area">
-            <img src="images/Nappslogo.jpeg" alt="NAPPS Logo">
-            <h1 style="font-family: 'Cormorant Garamond'; font-size: 1.3rem;">NAPPS OGUN</h1>
-        </a>
-        <a href="index.html" style="text-decoration: none; color: var(--primary); font-size: 0.75rem; font-weight: 800;">EXIT PORTAL</a>
-    </nav>
-
-    <div id="loader">
-        <div class="spinner"></div>
-        <p id="loaderText" style="margin-top: 20px; font-weight: 800; color: var(--primary);">TRANSMITTING SECURE DATA...</p>
+    <div class="brand-header">
+        <img src="images/Nappslogo.jpeg" alt="Logo">
+        <h1>NAPPS Ogun State</h1>
+        <p>Member Registry Portal</p>
     </div>
 
-    <div class="reg-wrapper">
-        <div class="reg-card">
-            <div class="header-meta">
-                <p>Official 2026 Academic Session</p>
-                <h2>Institutional Registry</h2>
+    <div class="portal-container">
+        <div class="stepper">
+            <div class="step-indicator active" id="dot1"><i class="fas fa-id-card"></i></div>
+            <div class="step-indicator" id="dot2"><i class="fas fa-credit-card"></i></div>
+            <div class="step-indicator" id="dot3"><i class="fas fa-cloud-upload"></i></div>
+        </div>
+
+        <form id="registryForm">
+            <div class="panel active" id="step1">
+                <div class="role-grid">
+                    <div class="role-card selected" id="cardSchool" onclick="setRole('school')">
+                        <i class="fas fa-university"></i> School Owner
+                    </div>
+                    <div class="role-card" id="cardTeacher" onclick="setRole('teacher')">
+                        <i class="fas fa-user-graduate"></i> Teacher
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="uName" placeholder="Dr./Mr./Mrs. Name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>WhatsApp Number (11 Digits)</label>
+                    <input type="tel" id="uWhatsapp" placeholder="08012345678" pattern="[0-9]{11}" required title="Please enter exactly 11 digits">
+                </div>
+
+                <div id="schoolFields">
+                    <div class="input-group">
+                        <label>School Name</label>
+                        <input type="text" id="sName" placeholder="Enter Full School Name">
+                    </div>
+                    <div class="input-group">
+                        <label>Location (LGA)</label>
+                        <select id="sLga">
+                            <option value="">-- Choose LGA --</option>
+                            <option>Abeokuta North</option><option>Abeokuta South</option>
+                            <option>Ado-Odo/Ota</option><option>Ifo</option>
+                            <option>Ijebu Ode</option><option>Obafemi Owode</option>
+                            <option>Odeda</option><option>Ikenne</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="teacherFields" style="display:none">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="tEmail" placeholder="email@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Qualification</label>
+                        <select id="tQual">
+                            <option value="">-- Choose --</option>
+                            <option>NCE</option><option>B.Sc/B.Ed</option><option>PGDE</option><option>M.Sc/PhD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="validateStep1()">Proceed to Payment <i class="fas fa-arrow-right"></i></button>
             </div>
 
-            <form id="nappsRegForm">
-                <div class="form-section">
-                    <div class="section-label">01. School Identity <span></span></div>
-                    <div class="field">
-                        <label>Full Name of Institution</label>
-                        <input type="text" id="schName" placeholder="e.g. Model Excellence International School" required>
-                    </div>
-                    <div class="input-grid">
-                        <div class="field">
-                            <label>LGA (Location)</label>
-                            <select id="schLga" required>
-                                <option value="">-- Select Local Government --</option>
-                                <option>Abeokuta North</option><option>Abeokuta South</option>
-                                <option>Ado-Odo/Ota</option><option>Egbado North</option>
-                                <option>Egbado South</option><option>Ewekoro</option>
-                                <option>Ifo</option><option>Ijebu East</option>
-                                <option>Ijebu North</option><option>Ijebu North East</option>
-                                <option>Ijebu Ode</option><option>Ikenne</option>
-                                <option>Imeko Afon</option><option>Ipokia</option>
-                                <option>Obafemi Owode</option><option>Odeda</option>
-                                <option>Odogbolu</option><option>Ogun Waterside</option>
-                                <option>Remo North</option><option>Shagamu</option>
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label>Proprietor's Full Name</label>
-                            <input type="text" id="schOwner" placeholder="Proprietor Name" required>
-                        </div>
+            <div class="panel" id="step2">
+                <div class="payment-card">
+                    <span class="fee-badge" id="feeLabel">SCHOOL REGISTRATION</span>
+                    <h2 style="margin: 15px 0; font-family: 'Cormorant Garamond'; font-size: 2.5rem;" id="feeAmount">₦3,000</h2>
+                    <p style="font-size: 0.8rem; opacity: 0.9; margin-bottom: 20px;">Pay to the State Treasury Account:</p>
+                    
+                    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; text-align: left;">
+                        <p style="font-size: 0.7rem; text-transform: uppercase;">Bank Name</p>
+                        <p style="font-weight: 700; margin-bottom: 10px;">Access Bank</p>
+                        <p style="font-size: 0.7rem; text-transform: uppercase;">Account Number</p>
+                        <p style="font-weight: 700; font-size: 1.4rem; letter-spacing: 2px;">0012345678</p>
+                        <p style="font-size: 0.7rem; text-transform: uppercase; margin-top: 10px;">Account Name</p>
+                        <p style="font-weight: 700;">NAPPS OGUN STATE CHAPTER</p>
                     </div>
                 </div>
+                <button type="button" class="btn btn-primary" onclick="goStep(3)">I've Made Payment <i class="fas fa-check"></i></button>
+                <button type="button" class="btn btn-back" onclick="goStep(1)">Back</button>
+            </div>
 
-                <div class="form-section">
-                    <div class="section-label">02. Compliance & Vetting <span></span></div>
-                    <div class="upload-row">
-                        <div class="upload-box" id="logoBox" onclick="document.getElementById('fileLogo').click()">
-                            <i class="fas fa-camera-retro"></i>
-                            <p id="labelLogo">UPLOAD SCHOOL LOGO</p>
-                            <input type="file" id="fileLogo" hidden accept="image/*" required onchange="handleFile(this, 'labelLogo', 'logoBox')">
-                        </div>
-                        <div class="upload-box" id="receiptBox" onclick="document.getElementById('fileReceipt').click()">
-                            <i class="fas fa-receipt"></i>
-                            <p id="labelReceipt">UPLOAD PAYMENT RECEIPT</p>
-                            <input type="file" id="fileReceipt" hidden accept="image/*" required onchange="handleFile(this, 'labelReceipt', 'receiptBox')">
-                        </div>
-                    </div>
-                    <p style="font-size: 0.65rem; color: #999; margin-top: 15px; text-align: center;">Maximum file size: 2MB. Format: JPG, PNG.</p>
+            <div class="panel" id="step3">
+                <h3 style="margin-bottom: 10px; color: var(--napps-green);">Confirm Payment</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 25px;">Upload a clear screenshot or photo of your payment receipt.</p>
+
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('receipt').click()">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: var(--napps-gold); margin-bottom: 15px;"></i>
+                    <p id="fileStatus" style="font-size: 0.9rem; font-weight: 600;">Tap to select file</p>
+                    <p style="font-size: 0.7rem; color: #999; margin-top: 5px;">Max size: 4MB (JPG, PNG, PDF)</p>
+                    <input type="file" id="receipt" hidden accept="image/*,.pdf" onchange="handleFile(this)">
                 </div>
 
-                <button type="submit" id="submitBtn" class="submit-btn">SEND TO SECRETARIAT <i class="fas fa-paper-plane" style="margin-left: 10px;"></i></button>
-            </form>
-        </div>
+                <button type="submit" class="btn btn-primary" id="submitBtn" style="margin-top: 30px;">Complete Registration <i class="fas fa-paper-plane"></i></button>
+                <button type="button" class="btn btn-back" onclick="goStep(2)">Back</button>
+            </div>
+        </form>
     </div>
+<script>
+    let currentRole = 'school';
 
-    <script>
-        // File handler to show visual feedback
-        function handleFile(input, labelId, boxId) {
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                if (file.size > 2 * 1024 * 1024) {
-                    alert("File too large! Please upload a file smaller than 2MB.");
-                    input.value = "";
-                    return;
-                }
-                document.getElementById(labelId).innerText = file.name;
-                document.getElementById(boxId).classList.add('file-selected');
-            }
-        }
+    function setRole(role) {
+        currentRole = role;
+        document.getElementById('cardSchool').classList.toggle('selected', role === 'school');
+        document.getElementById('cardTeacher').classList.toggle('selected', role === 'teacher');
+        document.getElementById('schoolFields').style.display = role === 'school' ? 'block' : 'none';
+        document.getElementById('teacherFields').style.display = role === 'teacher' ? 'block' : 'none';
+        document.getElementById('feeLabel').innerText = role === 'school' ? 'SCHOOL REGISTRATION' : 'TEACHER REGISTRATION';
+        document.getElementById('feeAmount').innerText = role === 'school' ? '₦3,000' : '₦1,000';
+    }
 
-        // Helper: Convert File to Base64 (clean string)
-        const toBase64 = file => new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result.split(',')[1]); // Remove metadata prefix
-            reader.onerror = error => reject(error);
+    function goStep(n) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('step' + n).classList.add('active');
+        document.querySelectorAll('.step-indicator').forEach((dot, i) => {
+            dot.classList.toggle('active', i < n);
         });
+        window.scrollTo(0, 0);
+    }
 
-        // Form Logic
-        document.getElementById('nappsRegForm').onsubmit = async (e) => {
-            e.preventDefault();
-            
-            const btn = document.getElementById('submitBtn');
-            const loader = document.getElementById('loader');
-            const loaderText = document.getElementById('loaderText');
+    function validateStep1() {
+        const name = document.getElementById('uName').value;
+        const whatsapp = document.getElementById('uWhatsapp').value;
+        if(!name || whatsapp.length < 11) {
+            return alert("Please enter your full name and 11-digit WhatsApp number.");
+        }
+        goStep(2);
+    }
 
-            try {
-                btn.disabled = true;
-                loader.style.display = 'flex';
-                loaderText.innerText = "ENCRYPTING DOCUMENTS...";
-
-                const logoFile = document.getElementById('fileLogo').files[0];
-                const receiptFile = document.getElementById('fileReceipt').files[0];
-
-                loaderText.innerText = "UPLOADING TO REGISTRY...";
-
-                const payload = {
-                    type: 'register',
-                    name: document.getElementById('schName').value,
-                    lga: document.getElementById('schLga').value,
-                    owner: document.getElementById('schOwner').value,
-                    logoData: await toBase64(logoFile),
-                    receiptData: await toBase64(receiptFile)
-                };
-
-                const response = await fetch('/.netlify/functions/api', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-
-                if (response.ok) {
-                    loader.innerHTML = `
-                        <i class="fas fa-check-circle" style="font-size: 4rem; color: #27ae60;"></i>
-                        <h2 style="margin-top:20px;">Registration Successful!</h2>
-                        <p>ID: ${result.regId}</p>
-                        <button onclick="window.location.href='index.html'" class="submit-btn" style="width:200px; margin-top:20px;">RETURN HOME</button>
-                    `;
-                } else {
-                    throw new Error(result.error || "Portal rejected the data.");
-                }
-
-            } catch (err) {
-                alert('REGISTRATION FAILED: ' + err.message);
-                loader.style.display = 'none';
-                btn.disabled = false;
+    function handleFile(input) {
+        const file = input.files[0];
+        if(file) {
+            if(file.size > 4 * 1024 * 1024) {
+                alert("Image too large. Please upload a photo smaller than 4MB.");
+                input.value = ""; return;
             }
-        };
-    </script>
+            document.getElementById('fileStatus').innerText = "✓ " + file.name;
+            document.getElementById('dropZone').classList.add('has-file');
+        }
+    }
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+
+    document.getElementById('registryForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const file = document.getElementById('receipt').files[0];
+        if(!file) return alert("Please upload your receipt.");
+
+        const btn = document.getElementById('submitBtn');
+        const originalHtml = btn.innerHTML;
+        
+        // Lock UI
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finalizing Registration...';
+
+        // WATCHDOG: Reset button if it takes more than 30 seconds
+        const watchdog = setTimeout(() => {
+            if(btn.disabled) {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                alert("The server is taking too long to respond. Please check your internet and try again.");
+            }
+        }, 30000);
+
+        try {
+            const base64 = await toBase64(file);
+            
+            // Use window.location.origin to prevent path errors
+            const apiUrl = `${window.location.origin}/.netlify/functions/api`;
+            
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: currentRole === 'school' ? 'register' : 'teachers_reg',
+                    image: base64,
+                    name: document.getElementById('uName').value,
+                    whatsapp: document.getElementById('uWhatsapp').value,
+                    schName: document.getElementById('sName')?.value || '',
+                    lga: document.getElementById('sLga')?.value || '',
+                    email: document.getElementById('tEmail')?.value || '',
+                    qual: document.getElementById('tQual')?.value || ''
+                })
+            });
+
+            const result = await response.json();
+            clearTimeout(watchdog);
+
+            if(response.ok && result.success) {
+                document.querySelector('.portal-container').innerHTML = `
+                    <div style="text-align:center; padding: 40px 10px;">
+                        <i class="fas fa-check-circle" style="font-size:4rem; color:#27ae60; margin-bottom:20px;"></i>
+                        <h2 style="color:#004d2c">Submission Successful!</h2>
+                        <p style="margin-top:15px; color:#666">Your registration has been sent for verification. You will be contacted via WhatsApp soon.</p>
+                        <button onclick="location.reload()" class="btn btn-primary" style="margin-top:30px">Register Another</button>
+                    </div>
+                `;
+            } else {
+                throw new Error(result.error || "Server error");
+            }
+        } catch (err) {
+            clearTimeout(watchdog);
+            console.error("Critical Error:", err);
+            alert("Error: " + err.message);
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
+    };
+</script>
 </body>
 </html>

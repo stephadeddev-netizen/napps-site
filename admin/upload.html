@@ -9,91 +9,97 @@
     <style>
         :root { --napps-green: #004d2c; --gold: #d4af37; --bg: #f4f7f6; }
         body { font-family: 'Montserrat', sans-serif; background: var(--bg); padding: 20px; }
-        .upload-container { max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .upload-container { max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 5px solid var(--gold); }
         .header { text-align: center; margin-bottom: 25px; }
         .form-group { margin-bottom: 18px; }
         label { display: block; margin-bottom: 6px; font-weight: 700; color: var(--napps-green); font-size: 0.85rem; }
-        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        .btn-submit { background: var(--napps-green); color: white; width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-        .btn-submit:disabled { background: #666; cursor: wait; }
-        .status-msg { margin-top: 15px; font-size: 0.85rem; text-align: center; font-weight: 600; display: none; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        .btn-submit { background: var(--napps-green); color: white; width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        .btn-submit:hover { background: #00361f; }
+        .btn-submit:disabled { background: #666; cursor: wait; opacity: 0.7; }
+        .status-msg { margin-top: 15px; font-size: 0.85rem; text-align: center; font-weight: 600; display: none; padding: 10px; border-radius: 5px; }
+        .loading-spinner { display: none; margin: 10px auto; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid var(--gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
 <div class="upload-container">
     <div class="header">
-        <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: var(--gold);"></i>
-        <h2>PRO Gallery Sync</h2>
-        <p>Upload files directly to NAPPS Cloud</p>
+        <i class="fas fa-camera-retro" style="font-size: 2.5rem; color: var(--gold);"></i>
+        <h2 style="color: var(--napps-green); margin: 10px 0;">PRO Gallery Sync</h2>
+        <p style="font-size: 0.9rem; color: #666;">Upload official event photos to the cloud</p>
     </div>
 
     <form id="proGalleryForm">
         <div class="form-group">
-            <label>Event/Photo Title</label>
-            <input type="text" id="photoTitle" placeholder="e.g. Ogun State Summit 2026" required>
+            <label><i class="fas fa-tag"></i> Event/Photo Title</label>
+            <input type="text" id="photoTitle" placeholder="e.g. NAPPS Ogun Summit 2026" required>
         </div>
 
         <div class="form-group">
-            <label>Select Image File</label>
+            <label><i class="fas fa-image"></i> Select Image File</label>
             <input type="file" id="imageFile" accept="image/*" required>
         </div>
 
         <div class="form-group">
-            <label>Access Key</label>
+            <label><i class="fas fa-key"></i> Executive Access Key</label>
             <input type="password" id="accessKey" placeholder="Enter PRO/President Key" required>
         </div>
 
+        <div class="loading-spinner" id="spinner"></div>
         <button type="submit" id="submitBtn" class="btn-submit">START SECURE UPLOAD</button>
         <div id="status" class="status-msg"></div>
     </form>
 </div>
 
 <script>
-    const toBase64 = file => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-    });
-
     document.getElementById('proGalleryForm').onsubmit = async (e) => {
         e.preventDefault();
         const btn = document.getElementById('submitBtn');
         const status = document.getElementById('status');
+        const spinner = document.getElementById('spinner');
         
         const title = document.getElementById('photoTitle').value;
         const file = document.getElementById('imageFile').files[0];
         const key = document.getElementById('accessKey').value;
 
         try {
+            // UI State Change
             btn.disabled = true;
+            spinner.style.display = "block";
             status.style.display = "block";
-            status.style.color = "blue";
-            status.innerText = "Step 1: Pushing image to S3 Cloud...";
+            status.style.background = "#eef";
+            status.style.color = "#005";
+            status.innerText = "Requesting S3 Cloud permission...";
 
-            // 1. UPLOAD TO S3
-            const base64Data = await toBase64(file);
-            const uploadRes = await fetch('/.netlify/functions/upload-image', {
+            // 1. Get Presigned URL from API
+            const permRes = await fetch('/.netlify/functions/api', {
                 method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${key}` 
-                },
-                body: JSON.stringify({
-                    fileName: file.name,
-                    data: base64Data,
-                    contentType: file.type
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    action: 'getUploadUrl', 
+                    fileName: file.name, 
+                    fileType: file.type 
                 })
             });
 
-            const uploadData = await uploadRes.json();
-            if (!uploadRes.ok) throw new Error(uploadData.error || "S3 Upload Failed");
+            if (!permRes.ok) throw new Error("Could not get cloud permission.");
+            const { uploadUrl, fileUrl } = await permRes.json();
 
-            status.innerText = "Step 2: Archiving URL to Database...";
+            // 2. Upload file directly to Amazon S3
+            status.innerText = "Uploading image to Amazon S3...";
+            const uploadToS3 = await fetch(uploadUrl, {
+                method: 'PUT',
+                body: file,
+                headers: { 'Content-Type': file.type }
+            });
 
-            // 2. SAVE URL TO NEON DATABASE via API.JS
-            const apiRes = await fetch('/.netlify/functions/api', {
+            if (!uploadToS3.ok) throw new Error("Cloud upload failed. Check CORS settings.");
+
+            // 3. Save the record to Neon Database
+            status.innerText = "Finalizing Gallery database entry...";
+            const dbRes = await fetch('/.netlify/functions/api', {
                 method: 'POST',
                 headers: { 
                     'Content-Type': 'application/json',
@@ -101,25 +107,28 @@
                 },
                 body: JSON.stringify({
                     type: 'gallery',
-                    action: 'register',
-                    data: {
-                        title: title,
-                        url: uploadData.url // The S3 URL we just got back
-                    }
+                    title: title,
+                    url: fileUrl
                 })
             });
 
-            if (apiRes.ok) {
-                status.style.color = "green";
-                status.innerText = "SUCCESS! Image live in Gallery.";
-                setTimeout(() => location.reload(), 2000);
-            } else {
-                throw new Error("Database sync failed.");
-            }
+            const dbData = await dbRes.json();
+            if (!dbRes.ok) throw new Error(dbData.error || "Database sync failed.");
+
+            // Success State
+            status.style.background = "#dfd";
+            status.style.color = "green";
+            status.innerText = "🌟 SUCCESS! Image is now live in the gallery.";
+            spinner.style.display = "none";
+            
+            setTimeout(() => location.reload(), 3000);
 
         } catch (err) {
+            console.error("Upload Logic Error:", err);
+            status.style.background = "#fdd";
             status.style.color = "red";
-            status.innerText = "ERROR: " + err.message;
+            status.innerText = "❌ ERROR: " + err.message;
+            spinner.style.display = "none";
             btn.disabled = false;
         }
     };
